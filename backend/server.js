@@ -44,8 +44,16 @@ app.post('/chat', async (req, res) => {
     content: message
   })
 
+  // Set headers for streaming
+  res.setHeader('Content-Type', 'text/event-stream')
+  res.setHeader('Cache-Control', 'no-cache')
+  res.setHeader('Connection', 'keep-alive')
+
+  // Send the conversationId first as an event
+  res.write(`data: ${JSON.stringify({ type: 'id', conversationId: id })}\n\n`)
+
   try {
-    const response = await groq.chat.completions.create({
+    const stream = await groq.chat.completions.create({
       model: 'llama-3.3-70b-versatile',
       messages: [
         {
@@ -55,24 +63,35 @@ app.post('/chat', async (req, res) => {
         ...conversations[id]
       ],
       temperature: 0.8,
-      max_tokens: 1024
+      max_tokens: 1024,
+      stream: true  // This is the only change from before
     })
 
-    const assistantMessage = response.choices[0].message.content
+    let fullResponse = ''
 
+    // Stream each chunk to the frontend as it arrives
+    for await (const chunk of stream) {
+      const token = chunk.choices[0]?.delta?.content || ''
+      if (token) {
+        fullResponse += token
+        res.write(`data: ${JSON.stringify({ type: 'token', token })}\n\n`)
+      }
+    }
+
+    // Save complete response to history once done
     conversations[id].push({
       role: 'assistant',
-      content: assistantMessage
+      content: fullResponse
     })
 
-    res.json({
-      reply: assistantMessage,
-      conversationId: id
-    })
+    // Signal stream is done
+    res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`)
+    res.end()
 
   } catch (error) {
     console.error('Groq API error:', error)
-    res.status(500).json({ error: 'Connection to the net failed.' })
+    res.write(`data: ${JSON.stringify({ type: 'error', message: 'Connection to the net failed.' })}\n\n`)
+    res.end()
   }
 })
 

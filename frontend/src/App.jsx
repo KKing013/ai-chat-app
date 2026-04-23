@@ -38,7 +38,6 @@ function App() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
-
   const sendMessage = async () => {
     if (!input.trim() || loading) return
 
@@ -48,6 +47,9 @@ function App() {
 
     setMessages(prev => [...prev, { role: 'user', content: userMessage }])
 
+    // Add empty assistant message we'll fill in as tokens arrive
+    setMessages(prev => [...prev, { role: 'assistant', content: '' }])
+
     try {
       const response = await fetch('http://localhost:3001/chat', {
         method: 'POST',
@@ -55,18 +57,64 @@ function App() {
         body: JSON.stringify({ message: userMessage, conversationId })
       })
 
-      const data = await response.json()
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
 
-      if (!conversationId) setConversationId(data.conversationId)
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
 
-      setMessages(prev => [...prev, { role: 'assistant', content: data.reply }])
+        // Decode the chunk and split into individual SSE lines
+        const chunk = decoder.decode(value)
+        const lines = chunk.split('\n').filter(line => line.startsWith('data: '))
+
+        for (const line of lines) {
+          const data = JSON.parse(line.replace('data: ', ''))
+
+          if (data.type === 'id') {
+            // Save conversation ID from first event
+            if (!conversationId) setConversationId(data.conversationId)
+          }
+
+          if (data.type === 'token') {
+            // Append each token to the last message in real time
+            setMessages(prev => {
+              const updated = [...prev]
+              updated[updated.length - 1] = {
+                role: 'assistant',
+                content: updated[updated.length - 1].content + data.token
+              }
+              return updated
+            })
+          }
+
+          if (data.type === 'done') {
+            setLoading(false)
+          }
+
+          if (data.type === 'error') {
+            setMessages(prev => {
+              const updated = [...prev]
+              updated[updated.length - 1] = {
+                role: 'assistant',
+                content: '> ERROR: Connection to the net lost.'
+              }
+              return updated
+            })
+            setLoading(false)
+          }
+        }
+      }
 
     } catch (error) {
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: '> ERROR: Connection to the net lost. Check your neural link.'
-      }])
-    } finally {
+      setMessages(prev => {
+        const updated = [...prev]
+        updated[updated.length - 1] = {
+          role: 'assistant',
+          content: '> ERROR: Connection to the net lost. Check your neural link.'
+        }
+        return updated
+      })
       setLoading(false)
     }
   }
