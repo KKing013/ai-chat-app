@@ -1,0 +1,271 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  color: #00ff41;
+  font-family: 'Share Tech Mono', monospace;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Boot screen */
+.boot-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.boot-text {
+  color: #00ff41;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 16px;
+  line-height: 2;
+  text-shadow: 0 0 8px #00ff41;
+}
+
+.cursor {
+  animation: blink 0.7s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Main terminal */
+.terminal {
+  width: 100%;
+  max-width: 860px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  border-left: 1px solid #00ff4133;
+  border-right: 1px solid #00ff4133;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Scanlines overlay */
+.scanlines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.08) 2px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Header */
+.terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid #00ff4155;
+  background: #000;
+  z-index: 20;
+}
+
+.header-left {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot.red { background: #ff3b30; }
+.dot.yellow { background: #ffcc00; }
+.dot.green { background: #00ff41; box-shadow: 0 0 6px #00ff41; }
+
+.header-title {
+  font-size: 11px;
+  color: #00ff41;
+  text-shadow: 0 0 8px #00ff41;
+  letter-spacing: 2px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00ff41;
+  box-shadow: 0 0 8px #00ff41;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.status-text {
+  font-size: 10px;
+  color: #00ff41;
+  letter-spacing: 2px;
+}
+
+/* Messages */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #00ff4144 transparent;
+}
+
+.empty-state {
+  color: #00ff4177;
+  font-size: 13px;
+  line-height: 2;
+  margin: auto 0;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.msg-prefix {
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.message.user .msg-prefix {
+  color: #ff2d78;
+  text-shadow: 0 0 8px #ff2d78;
+}
+
+.message.assistant .msg-prefix {
+  color: #00ff41;
+  text-shadow: 0 0 8px #00ff41;
+}
+
+.message.user .msg-content {
+  color: #ff7eb3;
+  padding-left: 12px;
+  border-left: 2px solid #ff2d7844;
+}
+
+.message.assistant .msg-content {
+  color: #ccffdd;
+  padding-left: 12px;
+  border-left: 2px solid #00ff4144;
+  white-space: pre-wrap;
+}
+
+.typing {
+  color: #00ff4188 !important;
+}
+
+.dots {
+  animation: ellipsis 1.2s infinite;
+}
+
+@keyframes ellipsis {
+  0% { opacity: 0.2; }
+  50% { opacity: 1; }
+  100% { opacity: 0.2; }
+}
+
+/* Input area */
+.input-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-top: 1px solid #00ff4155;
+  background: #000;
+  z-index: 20;
+}
+
+.input-prefix {
+  color: #00ff41;
+  text-shadow: 0 0 8px #00ff41;
+  font-size: 16px;
+}
+
+textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #00ff4155;
+  color: #00ff41;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  padding: 6px 0;
+  resize: none;
+  outline: none;
+  caret-color: #00ff41;
+}
+
+textarea::placeholder {
+  color: #00ff4144;
+}
+
+textarea:focus {
+  border-bottom-color: #00ff41;
+}
+
+button {
+  background: transparent;
+  border: 1px solid #00ff41;
+  color: #00ff41;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  padding: 8px 16px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  text-shadow: 0 0 8px #00ff41;
+  box-shadow: 0 0 8px #00ff4133;
+  transition: all 0.2s;
+}
+
+button:hover:not(:disabled) {
+  background: #00ff4122;
+  box-shadow: 0 0 16px #00ff4166;
+}
+
+button:disabled {
+  border-color: #00ff4133;
+  color: #00ff4133;
+  text-shadow: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
